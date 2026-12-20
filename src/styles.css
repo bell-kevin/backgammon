@@ -1343,3 +1343,85 @@ button {
     gap: 6px;
   }
 }
+
+/* Phones and large text: the main button gets its own row, so the
+   controls never run off the sides. */
+@media (max-width: 600px) {
+  .control-row:not(.control-row-secondary) {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .control-row .btn-main {
+    grid-column: 1 / -1;
+    order: -1;
+    max-width: none;
+  }
+  .control-row .btn {
+    min-width: 0;
+  }
+}
+
+/* Narrow phones: the name shares its line only with the score. */
+@media (max-width: 430px) {
+  .player {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'name name score'
+      'chip pips score'
+      'chip cube score';
+    column-gap: 6px;
+  }
+  .player:last-child {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'score name name'
+      'score pips chip'
+      'score cube chip';
+  }
+  .player .cube-badge {
+    justify-self: start;
+  }
+  .player:last-child .cube-badge {
+    justify-self: end;
+  }
+  .player .score {
+    font-size: 1.2em;
+  }
+  .player .chip {
+    width: 14px;
+    height: 14px;
+  }
+}
+
+/* Very large text on small phones: the title gives way to the buttons. */
+.brand {
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.brand-mark {
+  flex: none;
+}
+
+@media (max-width: 380px) {
+  .top-actions .icon-btn {
+    min-width: 40px;
+    padding: 0 6px;
+  }
+}
+
+/* The level label is the first thing to go when a name runs short of room. */
+.player-name {
+  display: flex;
+  align-items: baseline;
+  min-width: 0;
+}
+
+.player-name .level {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
