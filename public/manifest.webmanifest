@@ -1,0 +1,12 @@
+{
+  "name": "Backgammon",
+  "short_name": "Backgammon",
+  "description": "Backgammon with full rules, the doubling cube, match play and a computer opponent.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4efe6",
+  "theme_color": "#3b2616",
+  "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}
