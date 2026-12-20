@@ -1294,3 +1294,53 @@ button {
     display: none;
   }
 }
+
+/* Narrow phones: each player card uses two lines so the names fit. */
+@media (max-width: 430px) {
+  .player {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto auto;
+    grid-template-areas:
+      'chip name name score'
+      'chip pips cube score';
+    column-gap: 8px;
+    row-gap: 0;
+    align-items: center;
+  }
+  .player:last-child {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'score name name chip'
+      'score cube pips chip';
+  }
+  .player .chip {
+    grid-area: chip;
+  }
+  .player-name {
+    grid-area: name;
+  }
+  .player .pips {
+    grid-area: pips;
+    font-size: 0.8em;
+  }
+  .player .score {
+    grid-area: score;
+    font-size: 1.4em;
+  }
+  .player .cube-badge {
+    grid-area: cube;
+    min-width: 20px;
+    height: 20px;
+    font-size: 0.75em;
+  }
+  .pips small {
+    display: inline;
+  }
+}
+
+@media (max-width: 380px) {
+  .control-row .btn {
+    padding: 0 10px;
+    gap: 6px;
+  }
+}
