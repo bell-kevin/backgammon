@@ -23,7 +23,7 @@ import { NewMatchDialog } from './components/NewMatchDialog.tsx';
 import { SettingsDialog } from './components/SettingsDialog.tsx';
 import { RulesDialog } from './components/RulesDialog.tsx';
 import { Dialog } from './components/Dialog.tsx';
-import { loadGame, loadPrefs, loadSettings, saveGame, savePrefs, saveSettings, type Prefs } from './storage.ts';
+import { hasSeenRules, loadGame, loadPrefs, loadSettings, markRulesSeen, saveGame, savePrefs, saveSettings, type Prefs } from './storage.ts';
 import { Icon } from './components/Icon.tsx';
 
 const AI: Player = 1;
@@ -93,7 +93,7 @@ export default function App() {
   const [thinking, setThinking] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const [dialog, setDialog] = useState<'new' | 'settings' | 'rules' | 'resign' | null>(() =>
-    localStorage.getItem('backgammon.seenRules') ? null : 'rules',
+    hasSeenRules() ? null : 'rules',
   );
   const [aiTick, setAiTick] = useState(0);
   const [overlayHidden, setOverlayHidden] = useState<number | null>(null);
@@ -301,10 +301,10 @@ export default function App() {
   }, [dispatch]);
 
   const undo = useCallback(() => {
-    if (humanBusy.current) return;
+    if (humanBusy.current || !isHuman(stateRef.current.turn)) return;
     setSelected(null);
     dispatch({ type: 'undo' });
-  }, [dispatch]);
+  }, [dispatch, isHuman]);
 
   const offerDouble = useCallback(() => {
     setNotice(null);
@@ -349,6 +349,7 @@ export default function App() {
 
   const startMatch = (s: Settings) => {
     saveSettings(s);
+    setOverlayHidden(null);
     epoch.current++;
     aiBusy.current = false;
     humanBusy.current = false;
@@ -500,7 +501,7 @@ export default function App() {
   const boardLabel = `Backgammon board. ${status}`;
 
   const closeRules = () => {
-    localStorage.setItem('backgammon.seenRules', '1');
+    markRulesSeen();
     setDialog(null);
   };
 
@@ -619,7 +620,7 @@ export default function App() {
                   {state.offer?.beaver ? `${name(doubledBy)} beavered.` : `${name(doubledBy)} ${state.settings.mode === 'ai' && doubledBy === 0 ? 'double' : 'doubles'}.`}
                 </p>
                 <p className="offer-sub">
-                  Take: play on for {state.cube.value * 2} and own the cube. Pass: give up {state.cube.value} point{state.cube.value > 1 ? 's' : ''}.
+                  Take: play on for {state.cube.value * 2}. {state.offer?.beaver ? `${name(doubledBy)} keeps the cube.` : 'You own the cube.'} Pass: give up {state.cube.value} point{state.cube.value > 1 ? 's' : ''}.
                 </p>
               </div>
               <div className="offer-actions">
