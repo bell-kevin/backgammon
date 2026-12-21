@@ -386,9 +386,10 @@ export default function App() {
   // ---- Keyboard ---------------------------------------------------------------
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (dialog || e.metaKey || e.altKey) return;
+      if (dialog || e.metaKey || e.altKey || e.defaultPrevented) return;
       const tag = (e.target as HTMLElement).tagName;
       if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
+      if (tag === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
       const s = stateRef.current;
       const k = e.key.toLowerCase();
       if ((k === 'z' && e.ctrlKey) || (k === 'u' && !e.ctrlKey) || k === 'backspace') {

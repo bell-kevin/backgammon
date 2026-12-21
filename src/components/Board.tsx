@@ -289,10 +289,16 @@ export function Board(props: BoardProps) {
     return g.x(player === 0 ? rightHalf : leftHalf);
   };
 
+  const activateDice = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' && e.key !== ' ') return;
+    e.preventDefault();
+    onDiceTap();
+  };
+
   const renderDice = () => {
     if (opening && !dice) {
       return (
-        <g data-dice onClick={onDiceTap} className="dice-tap">
+        <g data-dice>
           <Die x={diceCenterX(0)} y={MID} size={58} value={opening[0]} used={false} dark={lightPlayer !== 0} rolling />
           <Die x={diceCenterX(1)} y={MID} size={58} value={opening[1]} used={false} dark={lightPlayer !== 1} rolling />
         </g>
@@ -304,7 +310,16 @@ export function Board(props: BoardProps) {
       const gap = n === 4 ? 58 : 70;
       const cx = diceCenterX(dice.player);
       return (
-        <g data-dice onClick={onDiceTap} className={donePrompt ? 'dice-tap dice-done' : 'dice-tap'} key={`dice-${dice.rollId}`}>
+        <g
+          data-dice
+          key={`dice-${dice.rollId}`}
+          className={donePrompt ? 'dice-tap dice-done' : undefined}
+          role={donePrompt ? 'button' : 'img'}
+          aria-label={donePrompt ? 'Finish turn' : `Dice: ${dice.values.join(', ')}`}
+          tabIndex={donePrompt ? 0 : undefined}
+          onClick={donePrompt ? onDiceTap : undefined}
+          onKeyDown={donePrompt ? activateDice : undefined}
+        >
           <rect x={cx - (gap * n) / 2 - 8} y={MID - size / 2 - 10} width={gap * n + 16} height={size + 20} rx={14} className="dice-hit" />
           {dice.values.map((v, i) => (
             <Die
@@ -324,7 +339,7 @@ export function Board(props: BoardProps) {
     if (rollPrompt !== null) {
       const cx = diceCenterX(rollPrompt);
       return (
-        <g data-dice onClick={onDiceTap} className="dice-tap roll-prompt" role="button" aria-label="Roll the dice">
+        <g data-dice onClick={onDiceTap} onKeyDown={activateDice} tabIndex={0} className="dice-tap roll-prompt" role="button" aria-label="Roll the dice">
           <rect x={cx - 90} y={MID - 34} width={180} height={68} rx={34} className="roll-pill" />
           <text x={cx} y={MID + 9} textAnchor="middle" className="roll-pill-text">Roll</text>
         </g>
@@ -485,8 +500,9 @@ export function Board(props: BoardProps) {
 
       {renderArrows(hintArrows, 'arrow-hint')}
       {renderCube()}
-      {renderDice()}
       {hitAreas}
+      {/* The point hit areas span the center line. Paint the dice last so taps reach them. */}
+      {renderDice()}
 
       {drag ? (
         <g className={`${checkerClass(ownerOf(drag.from) ?? 0)} ghost`} transform={`translate(${drag.x} ${drag.y})`} pointerEvents="none">
