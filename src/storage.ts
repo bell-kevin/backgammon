@@ -25,7 +25,12 @@ export const defaultPrefs: Prefs = {
   fast: false,
 };
 
-const KEYS = { game: 'backgammon.game.v1', settings: 'backgammon.settings.v1', prefs: 'backgammon.prefs.v1' };
+const KEYS = {
+  game: 'backgammon.game.v1',
+  settings: 'backgammon.settings.v1',
+  prefs: 'backgammon.prefs.v1',
+  seenRules: 'backgammon.seenRules',
+};
 
 function read<T>(key: string): T | null {
   try {
@@ -49,6 +54,9 @@ export const savePrefs = (p: Prefs) => write(KEYS.prefs, p);
 
 export const loadSettings = (): Settings => ({ ...defaultSettings, ...(read<Partial<Settings>>(KEYS.settings) ?? {}) });
 export const saveSettings = (s: Settings) => write(KEYS.settings, s);
+
+export const hasSeenRules = (): boolean => read<number>(KEYS.seenRules) === 1;
+export const markRulesSeen = () => write(KEYS.seenRules, 1);
 
 /** The saved game, if it looks sound. */
 export function loadGame(): GameState | null {

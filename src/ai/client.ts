@@ -9,19 +9,28 @@ export type AiRequest =
 
 let worker: Worker | null = null;
 let nextId = 1;
-const pending = new Map<number, (v: unknown) => void>();
+const pending = new Map<number, { req: AiRequest; resolve: (v: unknown) => void }>();
+
+// Worker construction can succeed even if the module later fails to load.
+// Resume every outstanding turn and hint using the existing local evaluator.
+function fallBack(failed: Worker) {
+  if (worker !== failed) return;
+  worker = null;
+  failed.terminate();
+  for (const { req, resolve } of pending.values()) resolve(direct(req));
+  pending.clear();
+}
 
 function getWorker(): Worker | null {
   if (worker) return worker;
   try {
-    worker = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
-    worker.onmessage = (e: MessageEvent<{ id: number; result: unknown }>) => {
-      pending.get(e.data.id)?.(e.data.result);
+    const next = new Worker(new URL('./worker.ts', import.meta.url), { type: 'module' });
+    worker = next;
+    next.onmessage = (e: MessageEvent<{ id: number; result: unknown }>) => {
+      pending.get(e.data.id)?.resolve(e.data.result);
       pending.delete(e.data.id);
     };
-    worker.onerror = () => {
-      worker = null;
-    };
+    next.onerror = next.onmessageerror = () => fallBack(next);
   } catch {
     worker = null;
   }
@@ -50,8 +59,12 @@ function ask(req: AiRequest): Promise<unknown> {
   if (!w) return direct(req);
   const id = nextId++;
   return new Promise((resolve) => {
-    pending.set(id, resolve);
-    w.postMessage({ id, req });
+    pending.set(id, { req, resolve });
+    try {
+      w.postMessage({ id, req });
+    } catch {
+      fallBack(w);
+    }
   });
 }
 
