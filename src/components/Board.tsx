@@ -381,7 +381,7 @@ export function Board(props: BoardProps) {
         height={MID - FRAME}
         className="hit-area"
         tabIndex={interactive ? 0 : -1}
-        role={interactive ? 'button' : undefined}
+        role={interactive ? 'button' : 'img'}
         aria-label={describe(loc) + (targets.has(loc) ? ', move here' : movable.has(loc) ? ', can move' : '')}
         onKeyDown={keyActivate(loc)}
       />,
